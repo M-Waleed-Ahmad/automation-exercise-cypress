@@ -1,3 +1,4 @@
+import header from '../pages/Header';
 import loginPage from '../pages/LoginPage';
 import registrationPage from '../pages/RegistrationPage';
 
@@ -19,6 +20,22 @@ Cypress.Commands.add('registerUser', (user) => {
   loginPage.submitSignup(user);
   registrationPage.fillDetails(user);
   registrationPage.submit();
+});
+
+// Logs in through the UI once, then reuses that session in later tests.
+Cypress.Commands.add('login', (user) => {
+  cy.session(
+    user.email,
+    () => {
+      loginPage.visit();
+      loginPage.submitLogin(user);
+      header.loggedInUser().should('be.visible');
+    },
+    {
+      // Logging out ends the session on the server, so ask the site rather than trust the cookie.
+      validate: () => cy.request('/').its('body').should('include', 'Logged in as'),
+    },
+  );
 });
 
 // Set up and clean up accounts through the API, which is faster than the UI.

@@ -1,6 +1,6 @@
-import header from '../pages/Header';
 import loginPage from '../pages/LoginPage';
 import registrationPage from '../pages/RegistrationPage';
+import { expectLoggedInAs, expectLoggedOut, expectValidationMessage } from '../support/assertions';
 
 describe('Registration', () => {
   let user;
@@ -18,11 +18,6 @@ describe('Registration', () => {
       req.alias = 'createAccount';
       handler(req);
     });
-
-  const expectLoggedOut = () => {
-    header.loginLink().should('be.visible');
-    header.logoutLink().should('not.exist');
-  };
 
   context('with a valid user', () => {
     // Stops the run early if accounts can't be deleted, so they never pile up on the live site.
@@ -43,7 +38,7 @@ describe('Registration', () => {
       registrationPage.accountCreatedMessage().should('be.visible').and('have.text', 'Account Created!');
 
       registrationPage.continueToHome();
-      header.loggedInUser().should('be.visible').and('contain.text', user.name);
+      expectLoggedInAs(user.name);
     });
 
     it('REG-02 sends the right data and gets a success response', () => {
@@ -105,11 +100,11 @@ describe('Registration', () => {
     it('REG-05 keeps the user logged in after a reload', () => {
       cy.registerUser(user);
       registrationPage.continueToHome();
-      header.loggedInUser().should('contain.text', user.name);
+      expectLoggedInAs(user.name);
 
       cy.reload();
 
-      header.loggedInUser().should('be.visible').and('contain.text', user.name);
+      expectLoggedInAs(user.name);
     });
 
     it('REG-06 rejects an email that is already registered', () => {
@@ -127,9 +122,6 @@ describe('Registration', () => {
   });
 
   context('with invalid input', () => {
-    // The browser blocks these forms itself, so the check is its own message and that no request is sent.
-    const expectValidationMessage = (field) => field.invoke('prop', 'validationMessage').should('not.be.empty');
-
     ['name', 'email'].forEach((field) => {
       it(`REG-07 blocks signup when the ${field} is missing`, () => {
         cy.intercept('POST', '/signup', cy.spy().as('signupRequest'));
