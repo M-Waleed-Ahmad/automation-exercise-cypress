@@ -1,0 +1,13 @@
+{
+  "name": "automation-exercise-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress end-to-end tests for automationexercise.com",
+  "scripts": {
+    "cy:open": "cypress open --e2e",
+    "cy:run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "15.18.1"
+  }
+}
