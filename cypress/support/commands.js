@@ -1,5 +1,6 @@
 import header from '../pages/Header';
 import loginPage from '../pages/LoginPage';
+import productsPage from '../pages/ProductsPage';
 import registrationPage from '../pages/RegistrationPage';
 
 // The API sends JSON labelled as HTML, so Cypress does not parse it for us.
@@ -36,6 +37,16 @@ Cypress.Commands.add('login', (user) => {
       validate: () => cy.request('/').its('body').should('include', 'Logged in as'),
     },
   );
+});
+
+// Adds random products to the cart and yields their id, name and price.
+Cypress.Commands.add('addProductsToCart', (count) => {
+  productsPage.visit();
+  return productsPage.products().then((products) => {
+    const picked = Cypress._.sampleSize(products, count);
+    picked.forEach(({ id }) => productsPage.addToCart(id));
+    return cy.wrap(picked);
+  });
 });
 
 // Set up and clean up accounts through the API, which is faster than the UI.
