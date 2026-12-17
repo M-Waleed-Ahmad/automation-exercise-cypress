@@ -1,1 +1,30 @@
-// Custom commands (registration, login) go here.
+import loginPage from '../pages/LoginPage';
+import registrationPage from '../pages/RegistrationPage';
+
+// The API sends JSON labelled as HTML, so Cypress does not parse it for us.
+const accountApi = (method, path, body) =>
+  cy.request({ method, url: path, form: true, body }).then((response) => JSON.parse(response.body));
+
+// Yields the fixture user with an email nobody has registered yet.
+Cypress.Commands.add('newUser', () =>
+  cy.fixture('user').then((user) => ({
+    ...user,
+    email: `qa.${Date.now()}.${Cypress._.random(1e6)}@example.com`,
+  })),
+);
+
+// Registers through the UI and stops on the confirmation page.
+Cypress.Commands.add('registerUser', (user) => {
+  loginPage.visit();
+  loginPage.submitSignup(user);
+  registrationPage.fillDetails(user);
+  registrationPage.submit();
+});
+
+// Set up and clean up accounts through the API, which is faster than the UI.
+// Both yield the response body. Its responseCode is the real result: the HTTP status is always 200.
+Cypress.Commands.add('createUser', (user) => accountApi('POST', '/api/createAccount', user));
+
+Cypress.Commands.add('deleteUser', ({ email, password }) =>
+  accountApi('DELETE', '/api/deleteAccount', { email, password }),
+);

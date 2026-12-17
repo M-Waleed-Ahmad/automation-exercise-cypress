@@ -1,0 +1,18 @@
+{
+  "name": "Alex Tester",
+  "password": "Test@12345",
+  "title": "Mr",
+  "birth_date": "10",
+  "birth_month": "5",
+  "birth_year": "1995",
+  "firstname": "Alex",
+  "lastname": "Tester",
+  "company": "Test Company",
+  "address1": "123 Test Street",
+  "address2": "Suite 4",
+  "country": "Canada",
+  "state": "Ontario",
+  "city": "Toronto",
+  "zipcode": "M5V 2T6",
+  "mobile_number": "5550100123"
+}
